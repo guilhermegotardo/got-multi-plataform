@@ -12,4 +12,4 @@ DISTRO = "got"
 EXTRA_IMAGE_FEATURES += " ssh-server-openssh"
 
 OE_FRAGMENTS += "meta-got/yocto/root-login-with-empty-password"
-OE_FRAGMENTS += "core/yocto/sstate-mirror-cdn"
+OE_FRAGMENTS += "oe-core/yocto/sstate-mirror-cdn"
