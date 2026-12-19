@@ -1,8 +1,13 @@
 #!/usr/bin/env bash
+#
+# Usage: source ./setup-target-env [target]
+#
+# target is a template directory in layers/meta-got/conf/templates
+# (default: qemu). The build directory is build/poky-env/build-<target>.
 
 if [[ "${BASH_SOURCE[0]}" == "${0}" ]]; then
     echo "Err: Load this script with source:"
-    echo "  source ./setup-qemu-env"
+    echo "  source ./setup-target-env [target]"
     exit 1
 fi
 
@@ -11,8 +16,18 @@ PROJECT_ROOT="$(
     pwd
 )"
 
-OE_INIT="${PROJECT_ROOT}/build/poky/layers/openembedded-core/oe-init-build-env"
-BUILD_DIR="${PROJECT_ROOT}/build/build-qemu"
+TARGET="${1:-qemu}"
+TEMPLATES_DIR="${PROJECT_ROOT}/layers/meta-got/conf/templates"
+
+if [[ ! -d "${TEMPLATES_DIR}/${TARGET}" ]]; then
+    echo "Err: unknown target '${TARGET}'. Available targets:"
+    ls "${TEMPLATES_DIR}"
+    return 1
+fi
+
+export TEMPLATECONF="${TEMPLATES_DIR}/${TARGET}"
+OE_INIT="${PROJECT_ROOT}/build/poky-env/layers/openembedded-core/oe-init-build-env"
+BUILD_DIR="${PROJECT_ROOT}/build/poky-env/build-${TARGET}"
 
 if [[ ! -f "${OE_INIT}" ]]; then
     echo "Err: oe-init-build-env not found in:"

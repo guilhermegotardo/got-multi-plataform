@@ -9,8 +9,6 @@ MACHINE ??= "qemux86-64"
 
 DISTRO = "got"
 
-INIT_MANAGER = "systemd"
-
 EXTRA_IMAGE_FEATURES += " ssh-server-openssh"
 
 OE_FRAGMENTS += "meta-got/yocto/root-login-with-empty-password"

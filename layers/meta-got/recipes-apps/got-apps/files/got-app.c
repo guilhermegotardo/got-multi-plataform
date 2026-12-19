@@ -4,7 +4,7 @@
 
 int main(void)
 {
-    printf("GOT App hello world started successfuly.\n");
+    printf("GOT App hello world started successfully.\n");
     printf("GOT APP PID: %ld\n", (long)getpid());
 
     while (1) {

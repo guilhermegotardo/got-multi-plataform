@@ -125,7 +125,7 @@ trap 'rm -f "$EMPTY_SETTINGS"' EXIT
     "$DISTRO" \
     "$MACHINE"
 
-BITBAKE_BIN="${SETUP_DIR}/poky-env/layers/bitbake/bin/bitbake"
+BITBAKE_BIN="${SETUP_DIR}/${SETUP_DIR_NAME}/layers/bitbake/bin/bitbake"
 
 echo
 echo "Configuring AppArmor permissions..."
@@ -134,10 +134,11 @@ configure_bitbake_apparmor "$BITBAKE_BIN"
 echo
 echo "Got target configured successfully."
 echo
-echo "Active the Target with:"
+echo "Activate a target with:"
 echo
-echo " source 'target name'"
+echo "  source ./setup-qemu-env"
+echo "  source ./setup-target-env <target>    (targets: $(ls "${ROOT_DIR}/layers/meta-got/conf/templates" | tr '\n' ' '))"
 echo
-echo "Then run for exemple:"
+echo "Then run, for example:"
 echo
-echo "  bitbake core-image-minimal"
+echo "  bitbake got-image"

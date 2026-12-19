@@ -16,19 +16,19 @@ Before running the script, install:
 Make the script executable:
 
 ```bash
-chmod +x init-environment.sh
+chmod +x init-environment
 ```
 
 Run the installation:
 
 ```bash
-./init-environment.sh
+./init-environment
 ```
 
 To remove the current environment and install it again:
 
 ```bash
-./init-environment.sh -f
+./init-environment -f
 ```
 
 ## Activate the Environment
@@ -68,6 +68,6 @@ The AppArmor profile is stored at:
 Use the `-f` option to remove the existing BitBake and build directories before installing again:
 
 ```bash
-./init-environment.sh -f
+./init-environment -f
 ```
 
