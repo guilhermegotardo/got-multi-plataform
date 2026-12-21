@@ -12,9 +12,9 @@ SETUP_DIR_NAME="${SETUP_DIR_NAME:-poky-env}"
 SETUP_DIR="${ROOT_DIR}/build"
 
 BITBAKE_BRANCH="${BITBAKE_BRANCH:-master}"
-CONFIG_TEMPLATE="${CONFIG_TEMPLATE:-poky-master}"
-BITBAKE_CONFIG="${BITBAKE_CONFIG:-poky}"
-DISTRO="${DISTRO:-distro/poky}"
+CONFIG_TEMPLATE="${CONFIG_TEMPLATE:-${ROOT_DIR}/config/got-master.conf.json}"
+BITBAKE_CONFIG="${BITBAKE_CONFIG:-got}"
+DISTRO="${DISTRO:-distro/got}"
 MACHINE="${MACHINE:-machine/qemux86-64}"
 
 

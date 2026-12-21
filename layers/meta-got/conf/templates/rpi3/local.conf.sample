@@ -5,3 +5,19 @@
 # it is recommended to put them into a distro config, or to create
 # layer fragments from changes made here.
 #
+
+# Raspberry Pi 3 Model B, 64-bit (meta-raspberrypi)
+MACHINE ??= "raspberrypi3-64"
+
+DISTRO = "got"
+
+# Serial console on the GPIO header (pins 8/10, 115200 baud)
+ENABLE_UART = "1"
+
+# Wi-Fi/Bluetooth firmware of the Pi 3 ships under this license flag
+LICENSE_FLAGS_ACCEPTED += "synaptics-killswitch"
+
+EXTRA_IMAGE_FEATURES += " ssh-server-openssh"
+
+OE_FRAGMENTS += "meta-got/yocto/root-login-with-empty-password"
+OE_FRAGMENTS += "oe-core/yocto/sstate-mirror-cdn"

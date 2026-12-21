@@ -2,5 +2,6 @@ BBLAYERS ?= " \
   ##OEROOT##/meta \
   ##OEROOT##/../meta-yocto/meta-yocto-bsp \
   ##OEROOT##/../meta-yocto/meta-poky \
+  ##OEROOT##/../meta-raspberrypi \
   ##OEROOT##/../../../../layers/meta-got \
 "
