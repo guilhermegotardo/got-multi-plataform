@@ -14,6 +14,11 @@ DISTRO = "got"
 # Serial console on the GPIO header (pins 8/10, 115200 baud)
 ENABLE_UART = "1"
 
+# Route the PL011 UART (fixed clock) to GPIO 14/15 instead of the mini UART,
+# whose baud rate drifts with the core clock and garbles the console.
+# Bluetooth loses its UART: serial0 becomes ttyAMA0.
+RPI_EXTRA_CONFIG = "dtoverlay=disable-bt"
+
 # Wi-Fi/Bluetooth firmware of the Pi 3 ships under this license flag
 LICENSE_FLAGS_ACCEPTED += "synaptics-killswitch"
 
