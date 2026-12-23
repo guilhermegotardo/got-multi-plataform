@@ -19,6 +19,11 @@ ENABLE_UART = "1"
 # Bluetooth loses its UART: serial0 becomes ttyAMA0.
 RPI_EXTRA_CONFIG = "dtoverlay=disable-bt"
 
+# Boot through U-Boot: the GPU firmware loads u-boot.bin (as kernel8.img),
+# which runs boot.scr to load the kernel Image with booti.
+# U-Boot on the Pi 3 needs ENABLE_UART = "1" (set above).
+RPI_USE_U_BOOT = "1"
+
 # Wi-Fi/Bluetooth firmware of the Pi 3 ships under this license flag
 LICENSE_FLAGS_ACCEPTED += "synaptics-killswitch"
 
