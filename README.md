@@ -51,6 +51,8 @@ After activating the environment, run:
 bitbake got-image
 ```
 
+See [docs/TARGETS.md](docs/TARGETS.md) for the available targets.
+
 ## AppArmor
 
 On Ubuntu systems, the script can configure AppArmor to allow BitBake to use user namespaces.

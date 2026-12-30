@@ -1,0 +1,8 @@
+# short-description: Raspberry Pi 3 SD card with A/B systems and a data partition
+# long-description: p1 = boot files (FAT), p2 = system A, p3 = system B,
+# p4 = /data. Both systems start with the same content.
+
+part /boot --source bootimg-partition --ondisk mmcblk0 --fstype=vfat --label boot --active --align 4096 --fixed-size 256
+part / --source rootfs --ondisk mmcblk0 --fstype=ext4 --label system-a --align 4096 --fixed-size 2048
+part --source rootfs --ondisk mmcblk0 --fstype=ext4 --label system-b --align 4096 --fixed-size 2048
+part /data --ondisk mmcblk0 --fstype=ext4 --label data --align 4096 --fixed-size 512 --fsoptions "defaults,nofail"
