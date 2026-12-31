@@ -8,8 +8,12 @@ A target is a directory in `layers/meta-got/conf/templates` with the
 | `qemu` | `qemux86-64` | x86-64 virtual machine |
 | `rpi3` | `raspberrypi3-64` | Raspberry Pi 3 Model B and B+ (64-bit) |
 
-Both use the `got` distro (systemd, RPM packages) and build the same image,
-`got-image`, with an OpenSSH server.
+Both use the `got` distro (systemd, RPM packages)
+and can build these images, with an OpenSSH server:
+
+| Image | Content |
+|---|---|
+| `got-image` | base system |
 
 > **Warning:** both targets allow `root` login with an empty password. Use them
 > only on a trusted network.
@@ -20,7 +24,7 @@ Run `./init-environment` once (see the [README](../README.md)), then:
 
 ```bash
 source ./setup-target-env <target>
-bitbake got-image
+bitbake got-image           # or got-image-server
 ```
 
 The build directory is `build/poky-env/build-<target>`, and the images are in
