@@ -1,54 +1,64 @@
-This README file contains information on the contents of the meta-got layer.
+meta-got
+========
 
-Please see the corresponding sections below for details.
+Layer of the GOT project: the "got" distro (Gothardt), its images and the
+support for the Raspberry Pi 3 with A/B system partitions.
+
+For an overview of the project, see docs/projeto.md (in Portuguese). To build
+and install the images, see docs/TARGETS.md. Both are in the root of the
+repository.
 
 Dependencies
 ============
 
-  URI: <first dependency>
-  branch: <branch name>
+  openembedded-core (meta)
+  URI: https://git.openembedded.org/openembedded-core
 
-  URI: <second dependency>
-  branch: <branch name>
+  meta-yocto (meta-poky)
+  URI: https://git.yoctoproject.org/meta-yocto
 
-  .
-  .
-  .
+  meta-raspberrypi (only for the rpi3 target)
+  URI: https://git.yoctoproject.org/meta-raspberrypi
 
-Patches
-=======
+The tested revisions are pinned in config/got-master.conf.json. The layer is
+compatible with the garburn series.
 
-Please submit any patches against the meta-got layer to the xxxx mailing list (xxxx@zzzz.org)
-and cc: the maintainer:
-
-Maintainer: XXX YYYYYY <xxx.yyyyyy@zzzzz.com>
-
-Table of Contents
-=================
-
-  I. Adding the meta-got layer to your build
- II. Misc
-
-
-I. Adding the meta-got layer to your build
-=================================================
-
-Run 'bitbake-layers add-layer meta-got'
-
-II. Misc
+Contents
 ========
 
---- replace with specific information about the meta-got layer ---
+  classes-recipe/         got-release: copies the install files to release/
+  conf/distro/            got distro and the A/B settings of the Pi 3
+  conf/fragments/         root login with an empty password
+  conf/templates/         one directory per target (qemu, rpi3)
+  dynamic-recipes/        U-Boot script, used only with meta-raspberrypi
+  files/wic/              partitions of the SD card
+  recipes-apps/           got-app, a test application run by systemd
+  recipes-core/images/    got-image and got-image-server
 
-Add local.conf.sample and bblayer.bb.sample to meta-got/conf/templates. It will be the files used in build.
-Then add it to TEMPLATCONF acordding to the machine:
-TEMPLATECONF=../../../layers/meta-got/conf/templates/default/ source init-build-env 
- source init-build-env 
+Usage
+=====
 
-TEMPLATECONF=/home/gotardo/Dev/Projects/got-target/layers/meta-got/conf/templates/default
-TEMPLATECONF=/home/gotardo/Dev/Projects/got-target/layers/meta-got/conf/templates/qemu
-TEMPLATECONF=/home/gotardo/Dev/Projects/got-target/layers/meta-got/conf/templates/rpi3
-source layers/openembedded-core/oe-init-build-env
-source ../layers/openembedded-core/oe-init-build-env
+From the root of the repository, run ./init-environment once, then:
 
-runqemu qemux86-64 snapshot nographic
+  source ./setup-target-env <target>
+  bitbake got-image
+
+setup-target-env sets TEMPLATECONF to conf/templates/<target>. The templates
+are only copied when the build directory is created.
+
+Security
+========
+
+Both targets enable the fragment that allows root login with an empty password,
+also over SSH. Do not use these images on an untrusted network.
+
+License
+=======
+
+The metadata is under the MIT license (see COPYING.MIT). got-app is
+proprietary (see recipes-apps/got-apps/files/LICENSE).
+
+Maintainer
+==========
+
+GOT Project

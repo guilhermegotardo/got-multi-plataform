@@ -52,6 +52,7 @@ bitbake got-image
 ```
 
 See [docs/TARGETS.md](docs/TARGETS.md) for the available targets.
+See [docs/projeto.md](docs/projeto.md) (in Portuguese) for an overview of the project.
 
 ## AppArmor
 
