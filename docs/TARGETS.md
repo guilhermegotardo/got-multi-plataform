@@ -8,7 +8,7 @@ A target is a directory in `layers/meta-got/conf/templates` with the
 | `qemu` | `qemux86-64` | x86-64 virtual machine |
 | `rpi3` | `raspberrypi3-64` | Raspberry Pi 3 Model B and B+ (64-bit) |
 
-Both use the `got` distro (systemd, RPM packages)
+Both use the `got` distro (systemd, RPM packages, hostname `got`)
 and can build these images, with an OpenSSH server:
 
 | Image | Content |
