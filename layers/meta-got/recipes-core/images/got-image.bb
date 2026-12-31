@@ -2,7 +2,7 @@ SUMMARY = "Got Project Linux image"
 DESCRIPTION = "Image for Got project"
 LICENSE = "MIT"
 
-inherit core-image
+inherit core-image got-release
 
 IMAGE_INSTALL:append = " got-app"
 

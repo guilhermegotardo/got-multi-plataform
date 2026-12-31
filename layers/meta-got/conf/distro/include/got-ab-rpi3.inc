@@ -15,3 +15,11 @@ MACHINE_ESSENTIAL_EXTRA_RDEPENDS:append:raspberrypi3-64 = " \
     u-boot-env \
     libubootenv-bin \
 "
+
+# Copied with the .img to release/<image> (see classes-recipe/got-release.bbclass)
+GOT_RELEASE_FILES:raspberrypi3-64 = " \
+    u-boot.bin \
+    bcm2710-rpi-3-b.dtb \
+    bcm2710-rpi-3-b-plus.dtb \
+"
+GOT_RELEASE_DEPENDS:raspberrypi3-64 = "virtual/kernel:do_deploy u-boot:do_deploy"

@@ -44,6 +44,21 @@ With `snapshot`, changes made inside the virtual machine are lost when it stops.
 
 ## rpi3
 
+### Release files
+
+At the end of the build, the files needed to install the board are copied to
+`release/<image>` in the build directory:
+
+| File | Content |
+|---|---|
+| `<image>.img` | complete SD card image |
+| `u-boot.bin` | U-Boot |
+| `bcm2710-rpi-3-b.dtb`, `bcm2710-rpi-3-b-plus.dtb` | device trees |
+
+The directory is recreated on every build: do not keep other files in it. The
+list is `GOT_RELEASE_FILES`, in
+`layers/meta-got/conf/distro/include/got-ab-rpi3.inc`.
+
 ### Serial console
 
 GPIO header pins 8 (TX) and 10 (RX), 3.3 V, 115200 baud. The console uses the
@@ -55,8 +70,8 @@ This erases the whole card, including `/data`. Replace `sdX` with the card
 device (check it with `lsblk`) and unmount its partitions first.
 
 ```bash
-cd build/poky-env/build-rpi3/tmp/deploy/images/raspberrypi3-64
-bzcat got-image-raspberrypi3-64.rootfs.wic.bz2 | sudo dd of=/dev/sdX bs=4M conv=fsync status=progress
+cd build/poky-env/build-rpi3/release/got-image-server
+sudo dd if=got-image-server.img of=/dev/sdX bs=4M conv=fsync status=progress
 ```
 
 ### Partitions
