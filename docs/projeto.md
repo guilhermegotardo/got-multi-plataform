@@ -15,7 +15,7 @@ o que faz cada arquivo. Alguns assuntos têm um documento próprio:
 |---|---|
 | [TARGETS.md](TARGETS.md) | compilar, gravar o cartão e usar cada target |
 | [particionamento-ab.md](particionamento-ab.md) | partições do cartão, da configuração ao build |
-| [uboot-ab.md](uboot-ab.md) | como o U-Boot escolhe o sistema A ou B |
+| [uboot-ab.md](uboot-ab.md) | como o U-Boot escolhe o sistema A ou B e como recuperar um sistema por TFTP |
 | [yocto-dos-metas-ao-filesystem.md](yocto-dos-metas-ao-filesystem.md) | conceitos do Yocto, com este projeto de exemplo |
 
 > **Atenção:** nos dois targets, o `root` entra sem senha, inclusive por SSH.
@@ -48,9 +48,10 @@ flowchart TD
     C --> D["bitbake got-image-server"]
     L["layers/meta-got<br/>distro, imagens, receitas"] --> D
     D --> E["tmp/deploy/images<br/>tudo o que o Yocto gera"]
-    E --> F["release/got-image-server<br/>.img, U-Boot e device trees"]
-    F --> G["cartão SD"]
+    E --> F["release/got-image-server<br/>.img, system.img.gz,<br/>U-Boot e device trees"]
+    F -->|".img: primeira gravação"| G["cartão SD"]
     G --> H["Raspberry Pi 3"]
+    F -->|"system.img.gz: recuperação<br/>por TFTP"| H
 ```
 
 ## 3. Estrutura do repositório
@@ -73,6 +74,7 @@ got-multi-plataform/
 │   ├── dynamic-recipes/      só vale quando a meta-raspberrypi está no build
 │   ├── files/wic/            partições do cartão
 │   ├── recipes-apps/         got-app
+│   ├── recipes-bsp/u-boot/   got-uboot: o U-Boot do projeto
 │   └── recipes-core/images/  got-image e got-image-server
 ├── bitbake/                  baixado pelo init-environment, fora do git
 └── build/                    camadas e builds, fora do git
@@ -248,12 +250,14 @@ necessários para instalar a placa:
 | Arquivo | Conteúdo |
 |---|---|
 | `<imagem>.img` | cartão completo, já descompactado |
+| `system.img.gz` | um sistema só (kernel e rootfs), para a recuperação por TFTP |
 | `u-boot.bin` | U-Boot |
 | `bcm2710-rpi-3-b.dtb` | device tree do Pi 3 B |
 | `bcm2710-rpi-3-b-plus.dtb` | device tree do Pi 3 B+ |
 
-Para gravar o cartão basta o `.img`, que já contém os outros. A pasta é refeita
-a cada build, então não guarde nada nela.
+Para gravar o cartão basta o `.img`, que já contém os outros. Ele tem cerca de 4,75 GB
+porque é a cópia do cartão inteiro, com o espaço vazio das partições. A pasta é
+refeita a cada build, então não guarde nada nela.
 
 A lista fica em `GOT_RELEASE_FILES`, no `got-ab-rpi3.inc`. Uma máquina sem essa
 variável não gera a pasta.
@@ -279,7 +283,8 @@ flowchart LR
 ```
 
 O objetivo é poder gravar uma versão nova no sistema parado sem mexer no que
-está em uso. O desenho já existe; a atualização em si ainda não (seção 12).
+está em uso. O desenho já existe; essa atualização ainda não (seção 12). O que já
+existe é a recuperação por TFTP, que regrava o sistema selecionado (seção 9).
 
 `/etc`, `/home` e `/var` pertencem a cada sistema. Só a `/data` aparece nos dois.
 
@@ -309,6 +314,23 @@ fw_setenv got_part 3 && reboot
 Não há retorno automático. Se o sistema escolhido não iniciar, a troca é feita
 pela serial, no prompt do U-Boot. Veja o [uboot-ab.md](uboot-ab.md).
 
+### Recuperar por TFTP
+
+Se nenhum sistema iniciar, dá para regravar um deles pela rede, sem tirar o
+cartão. O PC serve o `system.img.gz` com um servidor TFTP, como o tftpd64, e na
+serial do Pi, no prompt `GOT>`:
+
+```
+run got_update
+```
+
+O comando grava **por cima do sistema indicado em `got_part`** e reinicia. O outro
+sistema e a `/data` não mudam. No U-Boot, o Pi nasce com o IP `192.168.100.1` e
+espera o PC em `192.168.100.2`.
+
+O passo a passo, com a preparação do PC, está na
+[seção 10 do uboot-ab.md](uboot-ab.md#10-recuperar-o-sistema-por-tftp).
+
 ## 10. O que faz cada arquivo
 
 Todos os arquivos versionados, menos os de `docs/`, já listados no início. Aqui,
@@ -331,6 +353,8 @@ flowchart TD
     AB -->|"lista de arquivos"| GR
     BA["rpi-u-boot-scr.bbappend"] --> BC["boot.cmd.in"]
     BC -->|"vira boot.scr"| WK
+    UB["u-boot_%.bbappend"] --> UC["got.cfg e got.env"]
+    UC -->|"viram u-boot.bin"| WK
 ```
 
 ### 10.2 Raiz do repositório
@@ -475,6 +499,7 @@ Liga o sistema A/B no Raspberry Pi 3. Todas as variáveis terminam em
 | `MACHINE_ESSENTIAL_EXTRA_RDEPENDS` | instala o kernel dentro do sistema e os comandos `fw_printenv` e `fw_setenv` |
 | `GOT_RELEASE_FILES` | arquivos copiados para `release/`, além do `.img` |
 | `GOT_RELEASE_DEPENDS` | tarefas que precisam terminar antes dessa cópia |
+| `GOT_RELEASE_SYSTEM_PART` | partição do `.img` que vira o `system.img.gz`: a `2` |
 
 A explicação completa está em [particionamento-ab.md](particionamento-ab.md).
 
@@ -611,13 +636,16 @@ Cria a tarefa `do_got_release`, que roda no fim do build e:
 2. copia os arquivos de `GOT_RELEASE_FILES`;
 3. descompacta o `.wic.bz2` como `<imagem>.img`. Os trechos só com zeros não
    ocupam espaço no disco;
-4. mostra o caminho da pasta.
+4. recorta do `.img` a partição de `GOT_RELEASE_SYSTEM_PART` e a compacta como
+   `system.img.gz`;
+5. mostra o caminho da pasta.
 
 | Variável | Função |
 |---|---|
 | `GOT_RELEASE_DIR` | pasta de destino |
 | `GOT_RELEASE_FILES` | o que copiar. Vazia, a tarefa é removida; é o caso do `qemu` |
 | `GOT_RELEASE_DEPENDS` | tarefas que geram esses arquivos |
+| `GOT_RELEASE_SYSTEM_PART` | número da partição. Vazia, o `system.img.gz` não é gerado |
 
 A tarefa roda sempre (`nostamp`), mesmo se a imagem não mudou. Assim, se você
 apagar a pasta, o próximo build a refaz.
@@ -655,6 +683,25 @@ ordem, ele:
 Ele é comum aos dois sistemas: um erro aqui impede os dois de iniciar. O
 [uboot-ab.md](uboot-ab.md) explica cada linha.
 
+#### `recipes-bsp/u-boot/u-boot_%.bbappend`
+
+Transforma o U-Boot no do projeto, só na `raspberrypi3-64`: acrescenta o `got.cfg`
+e o `got.env` e põe `-got` na versão. A receita continua com o nome `u-boot`,
+porque a `meta-raspberrypi` o usa para montar o cartão.
+
+#### `recipes-bsp/u-boot/got-uboot/got.cfg`
+
+As opções de compilação do U-Boot que mudam em relação ao padrão do Raspberry Pi:
+o prompt `GOT>`, a pilha de rede e os IPs iniciais do Pi e do servidor TFTP.
+
+#### `recipes-bsp/u-boot/got-uboot/got.env`
+
+As variáveis iniciais do U-Boot: as do Raspberry Pi mais o `got_update`, o comando
+de recuperação por TFTP. Um `uboot.env` já salvo no cartão as substitui.
+
+A [seção 10 do uboot-ab.md](uboot-ab.md#10-recuperar-o-sistema-por-tftp) explica
+cada opção e cada comando desses três arquivos.
+
 ## 11. Mudanças comuns
 
 | Para | Edite |
@@ -665,6 +712,8 @@ Ele é comum aos dois sistemas: um erro aqui impede os dois de iniciar. O
 | mudar hostname, init ou formato de pacote | `conf/distro/got.conf` |
 | mudar o tamanho das partições | `files/wic/got-ab-rpi3.wks` |
 | mudar o script de boot | `boot.cmd.in`, em `dynamic-recipes/meta-raspberrypi` |
+| mudar os IPs iniciais ou as opções do U-Boot | `recipes-bsp/u-boot/got-uboot/got.cfg` |
+| mudar os comandos do U-Boot | `recipes-bsp/u-boot/got-uboot/got.env` |
 | mudar os arquivos da pasta `release` | `GOT_RELEASE_FILES` no `got-ab-rpi3.inc` |
 | atualizar as camadas | `rev` no `config/got-master.conf.json` |
 
@@ -694,6 +743,7 @@ O layout A/B não vem junto: ele foi escrito para o Pi 3.
 | Item | Estado |
 |---|---|
 | boot pelo U-Boot, partições A/B e troca manual | testado em um Pi 3 B+ |
+| recuperação por TFTP (`got_update`) | testada em um Pi 3 B+ |
 | versões das camadas fixadas | pronto |
 | pasta `release` | pronta; o `.img` gerado ainda não foi iniciado na placa |
 | `got-image-server` e hostname `got` | ainda não testados na placa |
@@ -714,6 +764,8 @@ flowchart LR
   que exija outro device tree afeta também o sistema antigo.
 - Só existe uma cópia do `uboot.env`. Faltar energia durante a gravação pode
   corrompê-lo; nesse caso, o boot volta ao sistema A.
+- A recuperação por TFTP não atualiza a `p1` (U-Boot e device trees) e não confere
+  se a imagem cabe na partição.
 - Gravar o cartão de novo apaga a `/data`.
 
 ## 13. Glossário
