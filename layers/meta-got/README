@@ -33,6 +33,7 @@ Contents
   dynamic-recipes/        U-Boot script, used only with meta-raspberrypi
   files/wic/              partitions of the SD card
   recipes-apps/           got-app, a test application run by systemd
+  recipes-bsp/u-boot/     got-uboot: U-Boot settings and TFTP recovery
   recipes-core/images/    got-image and got-image-server
 
 Usage

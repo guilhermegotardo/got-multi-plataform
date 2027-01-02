@@ -23,3 +23,6 @@ GOT_RELEASE_FILES:raspberrypi3-64 = " \
     bcm2710-rpi-3-b-plus.dtb \
 "
 GOT_RELEASE_DEPENDS:raspberrypi3-64 = "virtual/kernel:do_deploy u-boot:do_deploy"
+
+# System A (kernel + rootfs), released as system.img.gz for the TFTP update
+GOT_RELEASE_SYSTEM_PART:raspberrypi3-64 = "2"
